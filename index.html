@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Homework Tracker</title>
+<title>Homework & Exam Tracker</title>
 <style>
   :root {
     --bg: #f3f1ff;
@@ -15,7 +15,7 @@
     --border: #e0dcf5;
     --primary: #6d4aff;
     --primary-2: #ff4fa3;
-    --red: #ef4444;   --red-bg: #fee2e2;
+    --red: #ef4444;    --red-bg: #fee2e2;
     --orange: #f59e0b; --orange-bg: #fef3c7;
     --green: #10b981;  --green-bg: #d1fae5;
     --blue: #3b82f6;   --blue-bg: #dbeafe;
@@ -55,6 +55,7 @@
   }
   .btn:hover { transform: translateY(-1px); }
   .btn-white { background: #fff; color: #5a35e8; }
+  .btn-exam-hero { background: #1e1b3a; color: #fff; border: 1px solid rgba(255,255,255,.3); }
   .btn-glass { background: rgba(255,255,255,.2); color: #fff; }
   .btn-glass:hover { background: rgba(255,255,255,.3); }
   .btn-primary { background: linear-gradient(120deg, var(--primary), var(--primary-2)); color: #fff; }
@@ -102,12 +103,14 @@
   .course-row-top { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: .88rem; }
   .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--c); flex: none; }
   .course-row-top .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .course-row-top .cnt { font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .course-row-top .cnt { font-size: .72rem; color: var(--muted); font-weight: 600; }
 
   /* ---------- Toolbar ---------- */
-  .tabs { display: inline-flex; background: var(--surface); border: 1px solid var(--border); padding: 4px; border-radius: 999px; gap: 2px; }
-  .tab { padding: .4rem 1rem; border-radius: 999px; font-weight: 700; font-size: .84rem; color: var(--muted); }
+  .tabs { display: inline-flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); padding: 4px; border-radius: 999px; gap: 2px; }
+  .tab { padding: .4rem 1rem; border-radius: 999px; font-weight: 700; font-size: .84rem; color: var(--muted); display: inline-flex; align-items: center; gap: .35rem; }
   .tab.active { background: linear-gradient(120deg, var(--primary), var(--primary-2)); color: #fff; }
+  .tab-badge { font-size: .7rem; padding: .05rem .45rem; border-radius: 999px; background: var(--subtle); color: var(--text); }
+  .tab.active .tab-badge { background: rgba(255,255,255,.25); color: #fff; }
   .toolbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
   .filters { display: flex; flex-wrap: wrap; gap: .5rem; }
   .filters select, .filters input {
@@ -168,21 +171,145 @@
   .day-h { display: flex; justify-content: space-between; font-size: .78rem; font-weight: 800; text-transform: uppercase; margin-bottom: .4rem; }
   .day-h span:last-child { color: var(--muted); font-weight: 600; }
   .chip { border-left: 4px solid var(--c); background: var(--subtle); border-radius: 8px; padding: .3rem .45rem; margin-bottom: .3rem; font-size: .76rem; cursor: pointer; width: 100%; text-align: left; display: block; }
+  .chip.exam-chip { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 18%, var(--surface)), var(--subtle)); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--border)); border-left: 4px solid var(--c); }
   .chip.done { opacity: .55; text-decoration: line-through; }
   .chip b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chip small { color: var(--muted); }
 
+  /* ---------- EXAM WAR ROOM (NEW) ---------- */
+  .triage-banner {
+    background: linear-gradient(135deg, #1e1b3a 0%, #312564 55%, #4c1d57 100%);
+    color: #fff; border-radius: var(--r); padding: 1.15rem 1.3rem; margin-bottom: 1.2rem;
+    box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center;
+  }
+  @media (max-width: 720px) { .triage-banner { grid-template-columns: 1fr; } }
+  .triage-kicker { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: #f472b6; display: flex; align-items: center; gap: .4rem; }
+  .triage-title { font-size: 1.15rem; font-weight: 800; margin-top: .2rem; }
+  .triage-sub { font-size: .84rem; opacity: .88; margin-top: .2rem; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  .triage-metrics { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+  .triage-box {
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16);
+    padding: .55rem .85rem; border-radius: 12px; text-align: center; min-width: 105px;
+  }
+  .triage-box b { display: block; font-size: 1.2rem; font-weight: 800; color: #38bdf8; }
+  .triage-box small { font-size: .7rem; opacity: .8; text-transform: uppercase; letter-spacing: .04em; }
+
+  .sprint-bar {
+    background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 12px; padding: .55rem .85rem; display: flex; align-items: center; gap: .65rem;
+  }
+  .sprint-time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.25rem; font-weight: 800; color: #fbbf24; }
+
+  .exam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1rem; }
+  @media (max-width: 480px) { .exam-grid { grid-template-columns: 1fr; } }
+  .exam-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+    box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+    position: relative; transition: transform .15s;
+  }
+  .exam-card.completed { opacity: .78; }
+  .exam-top {
+    padding: .95rem 1rem .75rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 12%, var(--surface)) 0%, var(--surface) 100%);
+    border-top: 5px solid var(--c);
+  }
+  .exam-head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+  .exam-badges { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+  .exam-type-pill {
+    font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+    padding: .15rem .55rem; border-radius: 999px; background: var(--subtle); color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .exam-weight-pill {
+    font-size: .7rem; font-weight: 800; padding: .15rem .55rem; border-radius: 999px;
+    background: var(--blue-bg); color: var(--blue);
+  }
+  .exam-countdown {
+    text-align: right; flex: none; padding: .25rem .65rem; border-radius: 10px;
+    background: var(--subtle); border: 1px solid var(--border);
+  }
+  .exam-countdown.urgent { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+  .exam-countdown.soon { background: var(--orange-bg); border-color: var(--orange); color: var(--orange); }
+  .exam-countdown b { display: block; font-size: .95rem; font-weight: 800; line-height: 1.1; }
+  .exam-countdown small { font-size: .68rem; opacity: .85; }
+
+  .exam-title { font-size: 1.08rem; font-weight: 800; margin-top: .45rem; word-break: break-word; }
+  .exam-logistics {
+    display: flex; flex-wrap: wrap; gap: .65rem; margin-top: .45rem;
+    font-size: .78rem; color: var(--muted); font-weight: 600;
+  }
+  .exam-logistics span { display: inline-flex; align-items: center; gap: .25rem; }
+
+  .crunch-alert {
+    margin: .65rem 1rem 0; padding: .45rem .7rem; border-radius: 10px;
+    background: var(--orange-bg); color: var(--orange); font-size: .76rem; font-weight: 700;
+    display: flex; align-items: center; gap: .4rem; border: 1px solid color-mix(in srgb, var(--orange) 35%, transparent);
+  }
+  .crunch-alert.critical { background: var(--red-bg); color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, transparent); }
+
+  .exam-body { padding: .85rem 1rem; flex: 1; display: flex; flex-direction: column; gap: .75rem; }
+
+  /* Readiness Meter */
+  .readiness-box { background: var(--subtle); border-radius: 12px; padding: .65rem .8rem; border: 1px solid var(--border); }
+  .readiness-head { display: flex; justify-content: space-between; align-items: center; font-size: .78rem; font-weight: 800; margin-bottom: .4rem; }
+  .seg-bar { height: 9px; border-radius: 99px; background: var(--border); display: flex; overflow: hidden; gap: 1px; }
+  .seg-bar > i { height: 100%; display: block; transition: width .3s; }
+  .seg-m { background: var(--green); }
+  .seg-r { background: var(--orange); }
+  .seg-s { background: var(--red); }
+  .seg-u { background: transparent; }
+  .readiness-legend { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); margin-top: .35rem; }
+
+  /* Interactive Syllabus Matrix */
+  .syllabus-head { display: flex; justify-content: space-between; align-items: center; font-size: .76rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .topic-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem; }
+  .topic-chip {
+    display: inline-flex; align-items: center; gap: .35rem; padding: .28rem .6rem;
+    border-radius: 9px; font-size: .77rem; font-weight: 700; border: 1px solid var(--border);
+    background: var(--subtle); color: var(--text); transition: transform .1s, background .15s;
+    user-select: none;
+  }
+  .topic-chip:hover { transform: translateY(-1px); }
+  .topic-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .topic-chip.st-0 i { background: #94a3b8; }
+  .topic-chip.st-1 { background: var(--red-bg); color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, transparent); }
+  .topic-chip.st-1 i { background: var(--red); }
+  .topic-chip.st-2 { background: var(--orange-bg); color: var(--orange); border-color: color-mix(in srgb, var(--orange) 35%, transparent); }
+  .topic-chip.st-2 i { background: var(--orange); }
+  .topic-chip.st-3 { background: var(--green-bg); color: var(--green); border-color: color-mix(in srgb, var(--green) 35%, transparent); }
+  .topic-chip.st-3 i { background: var(--green); }
+  .topic-del { opacity: .55; font-size: .85rem; padding-left: .15rem; }
+  .topic-del:hover { opacity: 1; }
+
+  .quick-topic-row { display: flex; gap: .35rem; margin-top: .35rem; }
+  .quick-topic-row input {
+    flex: 1; padding: .35rem .6rem; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--subtle); font-size: .78rem;
+  }
+
+  .exam-notes { font-size: .8rem; color: var(--muted); background: var(--subtle); padding: .5rem .7rem; border-radius: 10px; white-space: pre-line; }
+
+  .exam-foot {
+    padding: .65rem 1rem; border-top: 1px solid var(--border); background: var(--subtle);
+    display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap;
+  }
+  .score-badge {
+    font-size: .8rem; font-weight: 800; padding: .2rem .6rem; border-radius: 8px;
+    background: var(--green-bg); color: var(--green);
+  }
+
   /* ---------- Dialogs ---------- */
-  dialog { border: 0; border-radius: 20px; padding: 0; width: min(540px, 94vw); background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  dialog { border: 0; border-radius: 20px; padding: 0; width: min(560px, 94vw); background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.35); max-height: 92vh; overflow-y: auto; }
   dialog::backdrop { background: rgba(20,10,50,.55); backdrop-filter: blur(3px); }
   .dlg { padding: 1.4rem; }
   .dlg h3 { font-size: 1.2rem; margin-bottom: 1rem; }
   .fgrid { display: grid; gap: .8rem; }
   .f2 { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
-  @media (max-width: 520px) { .f2 { grid-template-columns: 1fr; } }
+  .f3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .65rem; }
+  @media (max-width: 520px) { .f2, .f3 { grid-template-columns: 1fr; } }
   .field label { display: block; font-size: .8rem; font-weight: 700; margin-bottom: .25rem; }
   .field input, .field select, .field textarea { width: 100%; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: 10px; background: var(--subtle); }
-  .field textarea { min-height: 80px; resize: vertical; }
+  .field textarea { min-height: 74px; resize: vertical; }
   .err { color: var(--red); font-size: .82rem; font-weight: 700; display: none; }
   .dlg-foot { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.1rem; }
   .crow { display: flex; gap: .6rem; align-items: center; margin-bottom: .55rem; }
@@ -196,12 +323,13 @@
   <div class="wrap">
     <div class="hero-top">
       <div>
-        <h1>📚 Homework Tracker</h1>
+        <h1>📚 Homework & Exam Tracker</h1>
         <p id="todayText"></p>
       </div>
       <div class="actions">
         <span class="sync" id="syncBadge"><i></i><span id="syncText">Connecting...</span></span>
         <button class="btn btn-white" data-action="add">+ Add Homework</button>
+        <button class="btn btn-exam-hero" data-action="add-exam">⚡ + Add Exam</button>
         <button class="btn btn-glass" data-action="courses">Courses</button>
         <button class="btn btn-glass" data-action="export">Export</button>
         <button class="btn btn-glass" data-action="import">Import</button>
@@ -225,6 +353,7 @@
       <div class="toolbar">
         <div class="tabs" id="tabs">
           <button class="tab" data-view="list">Next Up</button>
+          <button class="tab" data-view="exams">⚡ Exam War Room <span class="tab-badge" id="examTabCount">0</span></button>
           <button class="tab" data-view="courses">By Course</button>
           <button class="tab" data-view="calendar">Calendar</button>
         </div>
@@ -249,6 +378,7 @@
   </div>
 </main>
 
+<!-- Homework Dialog -->
 <dialog id="hwDialog">
   <form class="dlg" id="hwForm" novalidate>
     <h3 id="hwDlgTitle">Add Homework</h3>
@@ -276,6 +406,53 @@
   </form>
 </dialog>
 
+<!-- Exam Dialog (NEW) -->
+<dialog id="examDialog">
+  <form class="dlg" id="examForm" novalidate>
+    <h3 id="examDlgTitle">⚡ Add Exam to War Room</h3>
+    <input type="hidden" id="exId" />
+    <div class="fgrid">
+      <div class="f2">
+        <div class="field"><label for="exCourse">Course</label><select id="exCourse"></select></div>
+        <div class="field"><label for="exType">Exam Type</label>
+          <select id="exType">
+            <option>Midterm</option>
+            <option>Final</option>
+            <option>Class Test / Quiz</option>
+            <option>Lab Quiz / Viva</option>
+            <option>Presentation / Defense</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label for="exTitle">Exam Title *</label><input id="exTitle" type="text" placeholder="e.g. Midterm Exam — Graph & Trees" /></div>
+      <div class="f3">
+        <div class="field"><label for="exDate">Exam Date *</label><input id="exDate" type="date" /></div>
+        <div class="field"><label for="exTime">Start Time</label><input id="exTime" type="time" value="10:00" /></div>
+        <div class="field"><label for="exDuration">Duration (mins)</label><input id="exDuration" type="number" min="10" max="360" placeholder="90" value="90" /></div>
+      </div>
+      <div class="f3">
+        <div class="field"><label for="exRoom">Room / Venue</label><input id="exRoom" type="text" placeholder="e.g. Room 402 / Lab 3" /></div>
+        <div class="field"><label for="exSeat">Seat / Roll Note</label><input id="exSeat" type="text" placeholder="e.g. Col 3, Seat 14" /></div>
+        <div class="field"><label for="exWeight">Weightage (%)</label><input id="exWeight" type="number" min="0" max="100" placeholder="25" value="20" /></div>
+      </div>
+      <div class="field">
+        <label for="exTopics">Syllabus Topics (comma or newline separated — click chips later to track mastery)</label>
+        <textarea id="exTopics" placeholder="e.g. B+ Trees, Dijkstra, Bellman-Ford, Normalization 3NF, Transaction ACID"></textarea>
+      </div>
+      <div class="f2">
+        <div class="field"><label for="exNotes">Allowed Materials / Instructions</label><input id="exNotes" type="text" placeholder="e.g. Non-programmable calc, 1 A4 cheat sheet" /></div>
+        <div class="field"><label for="exScore">Score (once graded, e.g. 18/20)</label><input id="exScore" type="text" placeholder="Leave blank before exam" /></div>
+      </div>
+      <div class="err" id="exErr"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-soft" data-action="close-dialog">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save Exam</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Courses Dialog -->
 <dialog id="courseDialog">
   <form class="dlg" id="courseForm">
     <h3>Your 7 Courses</h3>
@@ -304,17 +481,38 @@
   ];
   const STATUSES = ["Not Started", "In Progress", "Done"];
   const PRIORITIES = ["Low", "Medium", "High"];
+  const EXAM_TYPES = ["Midterm", "Final", "Class Test / Quiz", "Lab Quiz / Viva", "Presentation / Defense"];
   const PW = { High: 3, Medium: 2, Low: 1 };
+  // Mastery levels: 0=Unseen (0%), 1=Shaky (30%), 2=Reviewing (70%), 3=Mastered (100%)
+  const MASTERY_WEIGHT = [0, 0.3, 0.7, 1.0];
+  const MASTERY_LABEL = ["Unseen", "Shaky", "Reviewing", "Mastered"];
 
   const state = {
     courses: structuredClone(DEFAULT_COURSES),
     homework: [],
-    ui: { course: "ALL", view: "list", status: "UNFINISHED", sort: "dueAsc", search: "", weekOffset: 0 }
+    exams: [],
+    ui: {
+      course: "ALL",
+      view: "list",
+      status: "UNFINISHED",
+      sort: "dueAsc",
+      search: "",
+      weekOffset: 0,
+      examFilter: "UPCOMING" // UPCOMING | ALL | COMPLETED
+    },
+    sprint: {
+      active: false,
+      secondsLeft: 25 * 60,
+      examId: null,
+      topicIdx: null,
+      label: ""
+    }
   };
 
+  let sprintInterval = null;
   const $ = (id) => document.getElementById(id);
 
-  /* ---------------- Dates ---------------- */
+  /* ---------------- Dates & Time ---------------- */
   const pad = (n) => String(n).padStart(2, "0");
   const toISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
@@ -325,12 +523,18 @@
   const daysFromToday = (s) => {
     const d = parseISO(s);
     if (!d) return 9999;
-    // Math.round handles DST shifts (23h/25h days)
     return Math.round((d - today()) / 86400000);
   };
   const fmt = (s) => {
     const d = parseISO(s);
     return d ? d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : "";
+  };
+  const fmtTime = (t) => {
+    if (!t || !/^\d{2}:\d{2}$/.test(t)) return "";
+    const [h, m] = t.split(":").map(Number);
+    const ampm = h >= 12 ? "PM" : "AM";
+    const h12 = h % 12 || 12;
+    return `${h12}:${pad(m)} ${ampm}`;
   };
   const relLabel = (s, status) => {
     if (status === "Done") return "Completed";
@@ -340,6 +544,24 @@
     if (d === 1) return "Due tomorrow";
     return `Due in ${d} days`;
   };
+  const examCountdown = (ex) => {
+    if (ex.completed) return { main: "Completed", sub: ex.score ? `Score: ${ex.score}` : "Done", cls: "" };
+    const d = daysFromToday(ex.date);
+    if (d < 0) return { main: `${-d}d ago`, sub: "Past date", cls: "" };
+    if (d === 0) {
+      if (ex.time) {
+        const [hh, mm] = ex.time.split(":").map(Number);
+        const target = new Date();
+        target.setHours(hh, mm, 0, 0);
+        const diffH = Math.round((target - new Date()) / 3600000);
+        if (diffH > 0) return { main: `In ~${diffH}h`, sub: "TODAY", cls: "urgent" };
+      }
+      return { main: "TODAY", sub: fmtTime(ex.time) || "Good luck!", cls: "urgent" };
+    }
+    if (d === 1) return { main: "TOMORROW", sub: fmtTime(ex.time) || "T-1 Day", cls: "urgent" };
+    if (d <= 5) return { main: `T-${d} Days`, sub: fmt(ex.date).split(",")[0], cls: "soon" };
+    return { main: `T-${d} Days`, sub: fmt(ex.date).split(",")[0], cls: "" };
+  };
 
   /* ---------------- Safety / sanitizing ---------------- */
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -348,7 +570,7 @@
   function sanitizeCourses(list) {
     if (!Array.isArray(list) || list.length !== 7) return null;
     return list.map((c, i) => ({
-      id: DEFAULT_COURSES[i].id, // stable ids; avoids injection through imported data
+      id: DEFAULT_COURSES[i].id,
       name: String(c?.name || "").trim().slice(0, 60) || `Course ${i + 1}`,
       color: safeColor(c?.color, DEFAULT_COURSES[i].color)
     }));
@@ -361,7 +583,7 @@
     for (const h of list) {
       if (!h || !h.title || !parseISO(h.dueDate)) continue;
       let id = String(h.id || "").replace(/[^\w-]/g, "");
-      if (!id || seen.has(id)) id = newId();
+      if (!id || seen.has(id)) id = newId("hw_");
       seen.add(id);
       out.push({
         id,
@@ -376,8 +598,137 @@
     }
     return out;
   }
-  const newId = () => "hw_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  function sanitizeExams(list, courses) {
+    if (!Array.isArray(list)) return [];
+    const ids = new Set(courses.map((c) => c.id));
+    const seen = new Set();
+    const out = [];
+    for (const x of list) {
+      if (!x || !x.title || !parseISO(x.date)) continue;
+      let id = String(x.id || "").replace(/[^\w-]/g, "");
+      if (!id || seen.has(id)) id = newId("ex_");
+      seen.add(id);
+      const topics = Array.isArray(x.topics)
+        ? x.topics
+            .map((t) => ({
+              name: String(t?.name || "").trim().slice(0, 80),
+              level: [0, 1, 2, 3].includes(+t?.level) ? +t.level : 0
+            }))
+            .filter((t) => t.name)
+        : [];
+      out.push({
+        id,
+        courseId: ids.has(x.courseId) ? x.courseId : courses[0].id,
+        type: EXAM_TYPES.includes(x.type) ? x.type : "Midterm",
+        title: String(x.title).slice(0, 200),
+        date: x.date,
+        time: /^\d{2}:\d{2}$/.test(x.time || "") ? x.time : "10:00",
+        duration: Math.max(10, Math.min(360, parseInt(x.duration, 10) || 90)),
+        room: String(x.room || "").slice(0, 80),
+        seat: String(x.seat || "").slice(0, 80),
+        weight: Math.max(0, Math.min(100, parseFloat(x.weight) || 0)),
+        topics,
+        notes: String(x.notes || "").slice(0, 500),
+        score: String(x.score || "").slice(0, 40),
+        completed: Boolean(x.completed)
+      });
+    }
+    return out;
+  }
+
+  const newId = (prefix = "hw_") => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const course = (id) => state.courses.find((c) => c.id === id) || state.courses[0];
+
+  /* ---------------- Exam Readiness & Collision Math ---------------- */
+  function calcReadiness(ex) {
+    if (!ex.topics || !ex.topics.length) return ex.completed ? 100 : 0;
+    const sum = ex.topics.reduce((acc, t) => acc + (MASTERY_WEIGHT[t.level] || 0), 0);
+    return Math.round((sum / ex.topics.length) * 100);
+  }
+
+  function detectCollisions(ex) {
+    if (ex.completed || daysFromToday(ex.date) < 0) return [];
+    const alerts = [];
+    const exDay = parseISO(ex.date);
+    // 1. Check homework due within 2 days before exam or on exam day
+    const clashingHw = state.homework.filter((h) => {
+      if (h.status === "Done") return false;
+      const hd = parseISO(h.dueDate);
+      if (!hd) return false;
+      const diff = Math.round((exDay - hd) / 86400000);
+      return diff >= 0 && diff <= 2;
+    });
+    if (clashingHw.length) {
+      alerts.push({
+        critical: clashingHw.some((h) => h.dueDate === ex.date),
+        text: `${clashingHw.length} homework${clashingHw.length > 1 ? "s" : ""} due within 48h before this exam`
+      });
+    }
+    // 2. Check other exams on same day or within 1 day
+    const clashingEx = state.exams.filter((o) => {
+      if (o.id === ex.id || o.completed) return false;
+      const od = parseISO(o.date);
+      if (!od) return false;
+      const diff = Math.abs(Math.round((exDay - od) / 86400000));
+      return diff <= 1;
+    });
+    if (clashingEx.length) {
+      const sameDay = clashingEx.some((o) => o.date === ex.date);
+      alerts.push({
+        critical: sameDay,
+        text: sameDay ? `Double-header! Another exam on the exact same day` : `Back-to-back exam within 24 hours`
+      });
+    }
+    return alerts;
+  }
+
+  function computeSmartTriage() {
+    const upcoming = state.exams.filter((x) => !x.completed && daysFromToday(x.date) >= 0);
+    if (!upcoming.length) return null;
+
+    let bestTarget = null;
+    let bestScore = -1;
+    let totalUnmasteredTopics = 0;
+    let maxDaysWindow = 1;
+
+    for (const ex of upcoming) {
+      const d = Math.max(0.5, daysFromToday(ex.date));
+      if (d <= 14) maxDaysWindow = Math.max(maxDaysWindow, d);
+      const readiness = calcReadiness(ex);
+      const gap = 100 - readiness;
+      const weightFactor = 1 + (ex.weight || 15) / 50;
+      const urgencyScore = ((gap + 15) * weightFactor) / Math.pow(d, 0.85);
+
+      const unmastered = ex.topics.filter((t) => t.level < 3);
+      totalUnmasteredTopics += unmastered.length;
+
+      if (urgencyScore > bestScore) {
+        bestScore = urgencyScore;
+        // Pick weakest topic (Unseen or Shaky first)
+        let weakIdx = ex.topics.findIndex((t) => t.level === 1);
+        if (weakIdx === -1) weakIdx = ex.topics.findIndex((t) => t.level === 0);
+        if (weakIdx === -1) weakIdx = ex.topics.findIndex((t) => t.level === 2);
+        bestTarget = {
+          exam: ex,
+          readiness,
+          daysLeft: daysFromToday(ex.date),
+          weakTopicIdx: weakIdx,
+          weakTopic: weakIdx !== -1 ? ex.topics[weakIdx] : null
+        };
+      }
+    }
+
+    const avgReadiness = Math.round(upcoming.reduce((a, x) => a + calcReadiness(x), 0) / upcoming.length);
+    const velocity = (totalUnmasteredTopics / Math.max(1, maxDaysWindow)).toFixed(1);
+
+    return {
+      upcomingCount: upcoming.length,
+      avgReadiness,
+      totalUnmasteredTopics,
+      velocity,
+      target: bestTarget
+    };
+  }
 
   /* ---------------- Storage ---------------- */
   function load() {
@@ -388,6 +739,8 @@
         if (c) state.courses = c;
         const h = sanitizeHomework(p.homework, state.courses);
         if (h) state.homework = h;
+        const ex = sanitizeExams(p.exams, state.courses);
+        if (ex) state.exams = ex;
       }
     } catch (e) { console.error("Load failed", e); }
     let theme = null;
@@ -398,21 +751,37 @@
   let pushTimer = null;
   function save() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ courses: state.courses, homework: state.homework }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        courses: state.courses,
+        homework: state.homework,
+        exams: state.exams
+      }));
     } catch (e) { console.error("Save failed", e); }
     clearTimeout(pushTimer);
     pushTimer = setTimeout(() => window.pushStateToCloud && window.pushStateToCloud(), 400);
   }
-  // Called by the Firebase module when remote data arrives
   window.applyRemoteState = (data) => {
     const c = sanitizeCourses(data.courses);
     if (c) state.courses = c;
     const h = sanitizeHomework(data.homework, state.courses);
     if (h) state.homework = h;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ courses: state.courses, homework: state.homework })); } catch (e) {}
+    if (Array.isArray(data.exams)) {
+      state.exams = sanitizeExams(data.exams, state.courses);
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        courses: state.courses,
+        homework: state.homework,
+        exams: state.exams
+      }));
+    } catch (e) {}
     renderAll();
   };
-  window.getTrackerState = () => ({ courses: state.courses, homework: state.homework });
+  window.getTrackerState = () => ({
+    courses: state.courses,
+    homework: state.homework,
+    exams: state.exams
+  });
 
   function setTheme(t) {
     document.documentElement.setAttribute("data-theme", t);
@@ -440,6 +809,23 @@
       if (q && !h.title.toLowerCase().includes(q) && !h.description.toLowerCase().includes(q)) return false;
       return true;
     });
+  }
+  function visibleExams() {
+    const { course: cid, search, examFilter } = state.ui;
+    const q = search.trim().toLowerCase();
+    return state.exams
+      .filter((x) => {
+        if (cid !== "ALL" && x.courseId !== cid) return false;
+        if (examFilter === "UPCOMING" && (x.completed || daysFromToday(x.date) < 0)) return false;
+        if (examFilter === "COMPLETED" && !x.completed && daysFromToday(x.date) >= 0) return false;
+        if (q) {
+          const inTitle = x.title.toLowerCase().includes(q) || x.type.toLowerCase().includes(q);
+          const inTopics = x.topics.some((t) => t.name.toLowerCase().includes(q));
+          if (!inTitle && !inTopics) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || ""));
   }
 
   /* ---------------- Rendering ---------------- */
@@ -483,38 +869,68 @@
     const total = hw.length;
     const done = hw.filter((h) => h.status === "Done").length;
     const pct = total ? Math.round((done / total) * 100) : 0;
-    let overdue = 0, due0 = 0, next7 = 0;
+    let overdue = 0, due0 = 0;
     hw.forEach((h) => {
       if (h.status === "Done") return;
       const d = daysFromToday(h.dueDate);
       if (d < 0) overdue++;
       else if (d === 0) due0++;
-      else if (d <= 7) next7++;
     });
+
+    const upcomingExams = state.exams
+      .filter((x) => !x.completed && daysFromToday(x.date) >= 0)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const nextExam = upcomingExams[0];
+    const nextExDays = nextExam ? daysFromToday(nextExam.date) : null;
+    const avgReadiness = upcomingExams.length
+      ? Math.round(upcomingExams.reduce((a, x) => a + calcReadiness(x), 0) / upcomingExams.length)
+      : 0;
+
+    $("examTabCount").textContent = upcomingExams.length;
+
     $("stats").innerHTML = `
       <div class="stat" style="--accent:var(--primary)">
-        <div class="stat-label">Completed</div>
+        <div class="stat-label">Homework Done</div>
         <div class="stat-value">${pct}%</div>
-        <div class="stat-sub">${done} of ${total} done</div>
+        <div class="stat-sub">${done} of ${total} completed</div>
         <div class="bar"><span style="width:${pct}%"></span></div>
       </div>
-      <div class="stat" style="--accent:var(--red)"><div class="stat-label">Overdue</div><div class="stat-value">${overdue}</div><div class="stat-sub">need attention now</div></div>
-      <div class="stat" style="--accent:var(--orange)"><div class="stat-label">Due today</div><div class="stat-value">${due0}</div><div class="stat-sub">finish before tonight</div></div>
-      <div class="stat" style="--accent:var(--blue)"><div class="stat-label">Next 7 days</div><div class="stat-value">${next7}</div><div class="stat-sub">coming up</div></div>`;
+      <div class="stat" style="--accent:var(--red)">
+        <div class="stat-label">Overdue HW</div>
+        <div class="stat-value">${overdue}</div>
+        <div class="stat-sub">${due0 ? `${due0} due today` : "need attention now"}</div>
+      </div>
+      <div class="stat" style="--accent:#a23cff">
+        <div class="stat-label">Next Exam</div>
+        <div class="stat-value">${nextExam ? (nextExDays === 0 ? "Today" : nextExDays === 1 ? "1d" : `${nextExDays}d`) : "—"}</div>
+        <div class="stat-sub">${nextExam ? esc(nextExam.title) : "No upcoming exams"}</div>
+      </div>
+      <div class="stat" style="--accent:var(--green)">
+        <div class="stat-label">Exam Readiness</div>
+        <div class="stat-value">${upcomingExams.length ? `${avgReadiness}%` : "—"}</div>
+        <div class="stat-sub">${upcomingExams.length} upcoming exam${upcomingExams.length === 1 ? "" : "s"}</div>
+        <div class="bar"><span style="width:${avgReadiness}%;--c:var(--green)"></span></div>
+      </div>`;
   }
 
   function renderSidebar() {
-    const row = (id, name, color, count, done) => `
+    const row = (id, name, color, count, done, examCnt) => `
       <button class="course-row ${state.ui.course === id ? "active" : ""}" style="--c:${color}" data-action="pick-course" data-course="${id}">
-        <div class="course-row-top"><span class="dot"></span><span class="name">${esc(name)}</span><span class="cnt">${done}/${count}</span></div>
+        <div class="course-row-top">
+          <span class="dot"></span>
+          <span class="name">${esc(name)}</span>
+          <span class="cnt">${done}/${count} HW${examCnt ? ` · 🎓${examCnt}` : ""}</span>
+        </div>
         <div class="bar"><span style="width:${count ? (done / count) * 100 : 0}%;--c:${color}"></span></div>
       </button>`;
     const all = state.homework;
+    const allUpcomingEx = state.exams.filter((x) => !x.completed && daysFromToday(x.date) >= 0);
     $("courseList").innerHTML =
-      row("ALL", "All courses", "#6d4aff", all.length, all.filter((h) => h.status === "Done").length) +
+      row("ALL", "All courses", "#6d4aff", all.length, all.filter((h) => h.status === "Done").length, allUpcomingEx.length) +
       state.courses.map((c) => {
         const items = all.filter((h) => h.courseId === c.id);
-        return row(c.id, c.name, c.color, items.length, items.filter((h) => h.status === "Done").length);
+        const exItems = allUpcomingEx.filter((x) => x.courseId === c.id);
+        return row(c.id, c.name, c.color, items.length, items.filter((h) => h.status === "Done").length, exItems.length);
       }).join("");
   }
 
@@ -541,6 +957,173 @@
     return html;
   }
 
+  /* ---------------- Render Exam War Room (NEW) ---------------- */
+  function renderExams() {
+    const triage = computeSmartTriage();
+    const list = visibleExams();
+    const mm = pad(Math.floor(state.sprint.secondsLeft / 60));
+    const ss = pad(state.sprint.secondsLeft % 60);
+
+    let triageHtml = "";
+    if (triage && triage.target) {
+      const tEx = triage.target.exam;
+      const tCourse = course(tEx.courseId);
+      const tTopic = triage.target.weakTopic;
+      triageHtml = `
+      <div class="triage-banner">
+        <div>
+          <div class="triage-kicker">🎯 Tactical Study Advisor · Urgency × Gap Engine</div>
+          <div class="triage-title">
+            Focus Next: <span style="color:#fbbf24">${esc(tCourse.name)} — ${esc(tEx.title)}</span>
+          </div>
+          <div class="triage-sub">
+            <span>⏳ ${triage.target.daysLeft === 0 ? "Exam is TODAY" : `${triage.target.daysLeft} day(s) left`}</span>
+            <span>·</span>
+            <span>📊 Readiness: <b>${triage.target.readiness}%</b></span>
+            ${tTopic ? `<span>·</span><span>🔥 Priority Topic: <b>${esc(tTopic.name)}</b> (${MASTERY_LABEL[tTopic.level]})</span>` : `<span>·</span><span>Add syllabus topics below to unlock topic-level triage</span>`}
+          </div>
+        </div>
+        <div class="triage-metrics">
+          ${state.sprint.active ? `
+            <div class="sprint-bar">
+              <div>
+                <div style="font-size:.68rem;opacity:.8;text-transform:uppercase;font-weight:700">Focus Sprint: ${esc(state.sprint.label)}</div>
+                <div class="sprint-time" id="sprintClock">${mm}:${ss}</div>
+              </div>
+              <button class="btn btn-white btn-sm" data-action="sprint-done">✓ Level Up</button>
+              <button class="btn btn-glass btn-sm" data-action="sprint-stop">✕</button>
+            </div>
+          ` : `
+            ${tTopic ? `<button class="btn btn-white btn-sm" data-action="sprint-start" data-exam-id="${esc(tEx.id)}" data-topic-idx="${triage.target.weakTopicIdx}">⚡ 25m Sprint: ${esc(tTopic.name)}</button>` : ""}
+          `}
+          <div class="triage-box">
+            <b>${triage.velocity}/day</b>
+            <small>${triage.totalUnmasteredTopics} topics left</small>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    const subToolbar = `
+      <div class="toolbar" style="margin-bottom:.9rem">
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center">
+          <button class="btn ${state.ui.examFilter === "UPCOMING" ? "btn-primary" : "btn-soft"} btn-sm" data-action="exam-filter" data-filter="UPCOMING">Upcoming Active</button>
+          <button class="btn ${state.ui.examFilter === "ALL" ? "btn-primary" : "btn-soft"} btn-sm" data-action="exam-filter" data-filter="ALL">All Exams (${state.exams.length})</button>
+          <button class="btn ${state.ui.examFilter === "COMPLETED" ? "btn-primary" : "btn-soft"} btn-sm" data-action="exam-filter" data-filter="COMPLETED">Past / Graded</button>
+        </div>
+        <button class="btn btn-primary btn-sm" data-action="add-exam">+ Schedule New Exam</button>
+      </div>`;
+
+    if (!list.length) {
+      return triageHtml + subToolbar + `
+        <div class="empty">
+          <p style="font-weight:700;font-size:1rem;margin-bottom:.3rem">⚡ Your Exam War Room is empty for this view</p>
+          <p style="font-size:.85rem;margin-bottom:.9rem">Add upcoming Quizzes, Midterms, Vivas, or Finals with syllabus topics to track live mastery and collision warnings.</p>
+          <button class="btn btn-primary" data-action="add-exam">+ Add Your First Exam</button>
+        </div>`;
+    }
+
+    const cardsHtml = list.map((ex) => {
+      const c = course(ex.courseId);
+      const cd = examCountdown(ex);
+      const readiness = calcReadiness(ex);
+      const alerts = detectCollisions(ex);
+
+      const totalT = ex.topics.length || 1;
+      const cntM = ex.topics.filter((t) => t.level === 3).length;
+      const cntR = ex.topics.filter((t) => t.level === 2).length;
+      const cntS = ex.topics.filter((t) => t.level === 1).length;
+      const cntU = ex.topics.filter((t) => t.level === 0).length;
+
+      return `
+      <article class="exam-card ${ex.completed ? "completed" : ""}" style="--c:${c.color}" data-exam-id="${esc(ex.id)}">
+        <div class="exam-top">
+          <div class="exam-head-row">
+            <div>
+              <div class="exam-badges">
+                <span class="tag tag-course">${esc(c.name)}</span>
+                <span class="exam-type-pill">${esc(ex.type)}</span>
+                ${ex.weight ? `<span class="exam-weight-pill">${ex.weight}% Weight</span>` : ""}
+              </div>
+              <div class="exam-title">${esc(ex.title)}</div>
+            </div>
+            <div class="exam-countdown ${cd.cls}">
+              <b>${esc(cd.main)}</b>
+              <small>${esc(cd.sub)}</small>
+            </div>
+          </div>
+          <div class="exam-logistics">
+            <span>📅 ${esc(fmt(ex.date))}</span>
+            ${ex.time ? `<span>⏰ ${esc(fmtTime(ex.time))} (${ex.duration}m)</span>` : ""}
+            ${ex.room ? `<span>📍 ${esc(ex.room)}</span>` : ""}
+            ${ex.seat ? `<span>🪑 ${esc(ex.seat)}</span>` : ""}
+          </div>
+        </div>
+
+        ${alerts.map((a) => `<div class="crunch-alert ${a.critical ? "critical" : ""}">⚠️ ${esc(a.text)}</div>`).join("")}
+
+        <div class="exam-body">
+          <div class="readiness-box">
+            <div class="readiness-head">
+              <span>Syllabus Mastery Readiness</span>
+              <span style="color:${readiness >= 75 ? "var(--green)" : readiness >= 40 ? "var(--orange)" : "var(--red)"}">${readiness}% Ready</span>
+            </div>
+            <div class="seg-bar">
+              <i class="seg-m" style="width:${(cntM / totalT) * 100}%"></i>
+              <i class="seg-r" style="width:${(cntR / totalT) * 100}%"></i>
+              <i class="seg-s" style="width:${(cntS / totalT) * 100}%"></i>
+              <i class="seg-u" style="width:${(cntU / totalT) * 100}%"></i>
+            </div>
+            <div class="readiness-legend">
+              <span>🟢 ${cntM} Mastered</span>
+              <span>🟡 ${cntR} Reviewing</span>
+              <span>🔴 ${cntS} Shaky</span>
+              <span>⚪ ${cntU} Unseen</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="syllabus-head">
+              <span>Syllabus Modules (${ex.topics.length})</span>
+              <span style="font-weight:600;text-transform:none">Click chip to cycle confidence</span>
+            </div>
+            <div class="topic-chips">
+              ${ex.topics.length ? ex.topics.map((t, idx) => `
+                <button type="button" class="topic-chip st-${t.level}" data-action="cycle-topic" data-exam-id="${esc(ex.id)}" data-idx="${idx}" title="Click to change status (${MASTERY_LABEL[t.level]})">
+                  <i></i>
+                  <span>${esc(t.name)}</span>
+                  <span class="topic-del" data-action="del-topic" data-exam-id="${esc(ex.id)}" data-idx="${idx}" title="Remove topic">×</span>
+                </button>
+              `).join("") : `<span style="font-size:.78rem;color:var(--muted)">No syllabus modules added yet. Add topics below!</span>`}
+            </div>
+            <div class="quick-topic-row">
+              <input type="text" placeholder="Quick-add topic(s) (comma separated) & press Enter..." data-exam-topic-input="${esc(ex.id)}" />
+              <button type="button" class="btn btn-soft btn-sm" data-action="quick-add-topic" data-exam-id="${esc(ex.id)}">+ Topic</button>
+            </div>
+          </div>
+
+          ${ex.notes ? `<div class="exam-notes">📌 <b>Allowed / Notes:</b> ${esc(ex.notes)}</div>` : ""}
+        </div>
+
+        <div class="exam-foot">
+          <div style="display:flex;align-items:center;gap:.5rem">
+            <label style="display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem;font-weight:700;cursor:pointer">
+              <input type="checkbox" data-action="toggle-exam-done" data-exam-id="${esc(ex.id)}" ${ex.completed ? "checked" : ""} style="width:1rem;height:1rem;accent-color:var(--primary)" />
+              Completed
+            </label>
+            ${ex.score ? `<span class="score-badge">🏆 ${esc(ex.score)}</span>` : ""}
+          </div>
+          <div style="display:flex;gap:.35rem">
+            <button type="button" class="btn btn-soft btn-sm" data-action="edit-exam" data-exam-id="${esc(ex.id)}">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" data-action="delete-exam" data-exam-id="${esc(ex.id)}">Delete</button>
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+
+    return `${triageHtml}${subToolbar}<div class="exam-grid">${cardsHtml}</div>`;
+  }
+
   function renderCourses() {
     const items = visible();
     const list = state.ui.course === "ALL" ? state.courses : state.courses.filter((c) => c.id === state.ui.course);
@@ -549,11 +1132,19 @@
       const done = all.filter((h) => h.status === "Done").length;
       const pct = all.length ? Math.round((done / all.length) * 100) : 0;
       const mine = sortList(items.filter((h) => h.courseId === c.id), state.ui.sort);
+      const courseExams = state.exams.filter((x) => x.courseId === c.id && !x.completed && daysFromToday(x.date) >= 0);
       return `
       <div class="course-card" style="--c:${c.color}">
-        <h3><span>${esc(c.name)}</span><button class="btn btn-primary btn-sm" style="background:${c.color}" data-action="add" data-course="${c.id}">+ Add</button></h3>
-        <div class="small"><span>Progress</span><span><b>${done}/${all.length}</b> (${pct}%)</span></div>
+        <h3>
+          <span>${esc(c.name)}</span>
+          <div style="display:flex;gap:.3rem">
+            <button class="btn btn-soft btn-sm" data-action="add-exam" data-course="${c.id}">+ Exam</button>
+            <button class="btn btn-primary btn-sm" style="background:${c.color}" data-action="add" data-course="${c.id}">+ HW</button>
+          </div>
+        </h3>
+        <div class="small"><span>Homework Progress</span><span><b>${done}/${all.length}</b> (${pct}%)</span></div>
         <div class="bar"><span style="width:${pct}%"></span></div>
+        ${courseExams.length ? `<div style="margin-top:.55rem;font-size:.76rem;font-weight:700;color:var(--primary)">⚡ ${courseExams.length} upcoming exam(s): ${courseExams.map((x) => `${esc(x.title)} (${calcReadiness(x)}% ready)`).join(" · ")}</div>` : ""}
         <div class="list">${mine.length ? mine.map((h) => taskHtml(h, false)).join("") : `<div class="empty">${all.length ? "No match for filters." : "No homework yet."}</div>`}</div>
       </div>`;
     }).join("")}</div>`;
@@ -562,9 +1153,11 @@
   function renderCalendar() {
     const t = today();
     const start = new Date(t);
-    start.setDate(t.getDate() - t.getDay() + state.ui.weekOffset * 7); // week starts Sunday
+    start.setDate(t.getDate() - t.getDay() + state.ui.weekOffset * 7);
     const todayIso = toISO(t);
     const items = visible();
+    const exItems = state.ui.course === "ALL" ? state.exams : state.exams.filter((x) => x.courseId === state.ui.course);
+
     let html = `<div class="toolbar" style="margin-bottom:.7rem">
       <b>${start.toLocaleDateString(undefined, { month: "long", day: "numeric" })} – ${new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}</b>
       <div class="actions">
@@ -575,10 +1168,21 @@
     for (let i = 0; i < 7; i++) {
       const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
       const iso = toISO(d);
-      const day = sortList(items.filter((h) => h.dueDate === iso), "priorityDesc");
+      const dayHw = sortList(items.filter((h) => h.dueDate === iso), "priorityDesc");
+      const dayEx = exItems.filter((x) => x.date === iso);
+      const combinedHtml = [
+        ...dayEx.map((x) => {
+          const c = course(x.courseId);
+          return `<button class="chip exam-chip ${x.completed ? "done" : ""}" style="--c:${c.color}" data-action="edit-exam" data-exam-id="${esc(x.id)}"><b>🎓 ${esc(x.title)}</b><small>${esc(c.name)}${x.time ? ` · ${esc(fmtTime(x.time))}` : ""}</small></button>`;
+        }),
+        ...dayHw.map((h) => {
+          const c = course(h.courseId);
+          return `<button class="chip ${h.status === "Done" ? "done" : ""}" style="--c:${c.color}" data-action="edit" data-id="${esc(h.id)}"><b>${esc(h.title)}</b><small>${esc(c.name)}</small></button>`;
+        })
+      ].join("");
       html += `<div class="day ${iso === todayIso ? "today" : ""}">
         <div class="day-h"><span>${d.toLocaleDateString(undefined, { weekday: "short" })}</span><span>${d.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div>
-        ${day.map((h) => { const c = course(h.courseId); return `<button class="chip ${h.status === "Done" ? "done" : ""}" style="--c:${c.color}" data-action="edit" data-id="${esc(h.id)}"><b>${esc(h.title)}</b><small>${esc(c.name)}</small></button>`; }).join("") || `<small style="color:var(--muted)">Free</small>`}
+        ${combinedHtml || `<small style="color:var(--muted)">Free</small>`}
       </div>`;
     }
     return html + "</div>";
@@ -589,16 +1193,63 @@
     renderStats();
     renderSidebar();
     document.querySelectorAll("#tabs .tab").forEach((b) => b.classList.toggle("active", b.dataset.view === state.ui.view));
-    $("filters").style.display = "flex";
-    $("view").innerHTML = state.ui.view === "list" ? renderList() : state.ui.view === "courses" ? renderCourses() : renderCalendar();
+    const isExams = state.ui.view === "exams";
+    $("statusFilter").style.display = isExams ? "none" : "";
+    $("sortSelect").style.display = isExams ? "none" : "";
+    $("view").innerHTML =
+      state.ui.view === "list" ? renderList() :
+      state.ui.view === "exams" ? renderExams() :
+      state.ui.view === "courses" ? renderCourses() :
+      renderCalendar();
+  }
+
+  /* ---------------- Sprint Timer ---------------- */
+  function startSprint(examId, topicIdx) {
+    const ex = state.exams.find((x) => x.id === examId);
+    const topic = ex?.topics?.[topicIdx];
+    if (!ex || !topic) return;
+    clearInterval(sprintInterval);
+    state.sprint = {
+      active: true,
+      secondsLeft: 25 * 60,
+      examId,
+      topicIdx,
+      label: topic.name
+    };
+    sprintInterval = setInterval(() => {
+      if (!state.sprint.active) return;
+      state.sprint.secondsLeft = Math.max(0, state.sprint.secondsLeft - 1);
+      const clk = $("sprintClock");
+      if (clk) {
+        clk.textContent = `${pad(Math.floor(state.sprint.secondsLeft / 60))}:${pad(state.sprint.secondsLeft % 60)}`;
+      }
+      if (state.sprint.secondsLeft === 0) {
+        clearInterval(sprintInterval);
+      }
+    }, 1000);
+    renderAll();
+  }
+
+  function finishSprint(levelUp) {
+    clearInterval(sprintInterval);
+    if (levelUp && state.sprint.examId != null) {
+      const ex = state.exams.find((x) => x.id === state.sprint.examId);
+      const t = ex?.topics?.[state.sprint.topicIdx];
+      if (t) {
+        t.level = Math.min(3, t.level + 1);
+        save();
+      }
+    }
+    state.sprint.active = false;
+    renderAll();
   }
 
   /* ---------------- Dialogs ---------------- */
-  function fillCourseSelect() {
-    $("hwCourse").innerHTML = state.courses.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  function fillCourseSelect(selectId) {
+    $(selectId).innerHTML = state.courses.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
   }
   function openHw(id, preCourse) {
-    fillCourseSelect();
+    fillCourseSelect("hwCourse");
     const h = id ? state.homework.find((x) => x.id === id) : null;
     $("hwDlgTitle").textContent = h ? "Edit Homework" : "Add Homework";
     $("hwId").value = h ? h.id : "";
@@ -613,6 +1264,29 @@
     $("hwDialog").showModal();
     $("hwTitle").focus();
   }
+
+  function openExam(id, preCourse) {
+    fillCourseSelect("exCourse");
+    const x = id ? state.exams.find((e) => e.id === id) : null;
+    $("examDlgTitle").textContent = x ? "⚡ Edit Exam" : "⚡ Add Exam to War Room";
+    $("exId").value = x ? x.id : "";
+    $("exCourse").value = x ? x.courseId : (preCourse || (state.ui.course !== "ALL" ? state.ui.course : state.courses[0].id));
+    $("exType").value = x ? x.type : "Midterm";
+    $("exTitle").value = x ? x.title : "";
+    $("exDate").value = x ? x.date : toISO(today());
+    $("exTime").value = x ? x.time : "10:00";
+    $("exDuration").value = x ? x.duration : 90;
+    $("exRoom").value = x ? x.room : "";
+    $("exSeat").value = x ? x.seat : "";
+    $("exWeight").value = x ? x.weight : 20;
+    $("exTopics").value = x ? x.topics.map((t) => t.name).join(", ") : "";
+    $("exNotes").value = x ? x.notes : "";
+    $("exScore").value = x ? x.score : "";
+    $("exErr").style.display = "none";
+    $("examDialog").showModal();
+    $("exTitle").focus();
+  }
+
   function openCourses() {
     $("courseInputs").innerHTML = state.courses.map((c, i) => `
       <div class="crow"><b style="width:24px">#${i + 1}</b>
@@ -635,8 +1309,56 @@
     };
     const id = $("hwId").value;
     if (id) Object.assign(state.homework.find((h) => h.id === id) || {}, data);
-    else state.homework.push({ id: newId(), ...data });
+    else state.homework.push({ id: newId("hw_"), ...data });
     save(); $("hwDialog").close(); renderAll();
+  });
+
+  $("examForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = $("exTitle").value.trim();
+    const date = $("exDate").value;
+    const err = $("exErr");
+    if (!title || !date) {
+      err.textContent = "Exam title and date are required.";
+      err.style.display = "block";
+      return;
+    }
+    const id = $("exId").value;
+    const existing = id ? state.exams.find((x) => x.id === id) : null;
+    const prevMap = new Map((existing?.topics || []).map((t) => [t.name.toLowerCase(), t.level]));
+
+    const rawTopics = $("exTopics").value
+      .split(/[,;\n]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const topics = rawTopics.map((name) => ({
+      name: name.slice(0, 80),
+      level: prevMap.has(name.toLowerCase()) ? prevMap.get(name.toLowerCase()) : 0
+    }));
+
+    const data = {
+      courseId: $("exCourse").value,
+      type: $("exType").value,
+      title,
+      date,
+      time: $("exTime").value || "10:00",
+      duration: Math.max(10, Math.min(360, parseInt($("exDuration").value, 10) || 90)),
+      room: $("exRoom").value.trim(),
+      seat: $("exSeat").value.trim(),
+      weight: Math.max(0, Math.min(100, parseFloat($("exWeight").value) || 0)),
+      topics,
+      notes: $("exNotes").value.trim(),
+      score: $("exScore").value.trim(),
+      completed: existing ? existing.completed : false
+    };
+
+    if (existing) Object.assign(existing, data);
+    else state.exams.push({ id: newId("ex_"), ...data });
+
+    state.ui.view = "exams";
+    save();
+    $("examDialog").close();
+    renderAll();
   });
 
   $("courseForm").addEventListener("submit", (e) => {
@@ -648,17 +1370,21 @@
     save(); $("courseDialog").close(); renderAll();
   });
 
-  // click outside dialog closes it
-  ["hwDialog", "courseDialog"].forEach((id) => {
+  ["hwDialog", "examDialog", "courseDialog"].forEach((id) => {
     $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).close(); });
   });
 
   /* ---------------- Import / export ---------------- */
   function exportJson() {
-    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), courses: state.courses, homework: state.homework }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({
+      exportedAt: new Date().toISOString(),
+      courses: state.courses,
+      homework: state.homework,
+      exams: state.exams
+    }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `homework-backup-${toISO(today())}.json`;
+    a.download = `tracker-backup-${toISO(today())}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -671,9 +1397,10 @@
         const d = JSON.parse(r.result);
         const c = sanitizeCourses(d.courses);
         const h = c && sanitizeHomework(d.homework, c);
+        const ex = c ? sanitizeExams(d.exams || [], c) : [];
         if (!c || !h) { alert("Invalid backup file."); return; }
-        if (!confirm(`Replace current data with ${h.length} homework items from this file?`)) return;
-        state.courses = c; state.homework = h;
+        if (!confirm(`Replace current data with ${h.length} homework items and ${ex.length} exams from this file?`)) return;
+        state.courses = c; state.homework = h; state.exams = ex;
         save(); renderAll();
       } catch { alert("Could not read that JSON file."); }
       finally { e.target.value = ""; }
@@ -681,7 +1408,21 @@
     r.readAsText(file);
   });
 
-  /* ---------------- Events (delegated; no inline handlers) ---------------- */
+  /* ---------------- Quick Add Syllabus Topic Helper ---------------- */
+  function quickAddTopics(examId) {
+    const input = document.querySelector(`[data-exam-topic-input="${examId}"]`);
+    if (!input) return;
+    const val = input.value.trim();
+    if (!val) return;
+    const ex = state.exams.find((x) => x.id === examId);
+    if (!ex) return;
+    const parts = val.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
+    parts.forEach((p) => ex.topics.push({ name: p.slice(0, 80), level: 0 }));
+    save();
+    renderAll();
+  }
+
+  /* ---------------- Events ---------------- */
   const taskId = (el) => el.closest("[data-id]")?.dataset.id;
 
   document.addEventListener("click", (e) => {
@@ -690,7 +1431,9 @@
     const el = e.target.closest("[data-action]");
     if (!el || el.tagName === "SELECT" || el.type === "checkbox") return;
     const a = el.dataset.action;
+
     if (a === "add") openHw(null, el.dataset.course);
+    else if (a === "add-exam") openExam(null, el.dataset.course);
     else if (a === "courses") openCourses();
     else if (a === "export") exportJson();
     else if (a === "import") $("importFile").click();
@@ -705,6 +1448,47 @@
       const d = +el.dataset.d;
       state.ui.weekOffset = d === 0 ? 0 : state.ui.weekOffset + d;
       renderAll();
+    } else if (a === "exam-filter") {
+      state.ui.examFilter = el.dataset.filter;
+      renderAll();
+    } else if (a === "edit-exam") {
+      openExam(el.dataset.examId);
+    } else if (a === "delete-exam") {
+      const ex = state.exams.find((x) => x.id === el.dataset.examId);
+      if (ex && confirm(`Delete exam "${ex.title}"?`)) {
+        state.exams = state.exams.filter((x) => x.id !== ex.id);
+        save(); renderAll();
+      }
+    } else if (a === "del-topic") {
+      e.stopPropagation();
+      const ex = state.exams.find((x) => x.id === el.dataset.examId);
+      const idx = +el.dataset.idx;
+      if (ex && ex.topics[idx]) {
+        ex.topics.splice(idx, 1);
+        save(); renderAll();
+      }
+    } else if (a === "cycle-topic") {
+      const ex = state.exams.find((x) => x.id === el.dataset.examId);
+      const idx = +el.dataset.idx;
+      if (ex && ex.topics[idx]) {
+        ex.topics[idx].level = (ex.topics[idx].level + 1) % 4;
+        save(); renderAll();
+      }
+    } else if (a === "quick-add-topic") {
+      quickAddTopics(el.dataset.examId);
+    } else if (a === "sprint-start") {
+      startSprint(el.dataset.examId, +el.dataset.topicIdx);
+    } else if (a === "sprint-done") {
+      finishSprint(true);
+    } else if (a === "sprint-stop") {
+      finishSprint(false);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.matches("[data-exam-topic-input]")) {
+      e.preventDefault();
+      quickAddTopics(e.target.dataset.examTopicInput);
     }
   });
 
@@ -717,6 +1501,11 @@
       if (a === "toggle") h.status = el.checked ? "Done" : (h.status === "Done" ? "Not Started" : h.status);
       else h.status = STATUSES.includes(el.value) ? el.value : h.status;
       save(); renderAll();
+    } else if (a === "toggle-exam-done") {
+      const ex = state.exams.find((x) => x.id === el.dataset.examId);
+      if (!ex) return;
+      ex.completed = el.checked;
+      save(); renderAll();
     }
   });
 
@@ -727,13 +1516,12 @@
   /* ---------------- Init ---------------- */
   load();
   renderAll();
-  // refresh when the day rolls over while the tab stays open
   let lastDay = toISO(today());
   setInterval(() => { const n = toISO(today()); if (n !== lastDay) { lastDay = n; renderAll(); } }, 60000);
 })();
 </script>
 
-<!-- Firebase sync. If the CDN fails, the app keeps working locally. -->
+<!-- Firebase sync. Syncs courses, homework, and exams together. -->
 <script type="module">
   const badge = document.getElementById("syncBadge");
   const text = document.getElementById("syncText");
@@ -763,7 +1551,12 @@
       setBadge("syncing", "Syncing...");
       try {
         const s = window.getTrackerState();
-        await setDoc(ref, { courses: s.courses, homework: s.homework, updatedAt: new Date().toISOString() });
+        await setDoc(ref, {
+          courses: s.courses,
+          homework: s.homework,
+          exams: s.exams,
+          updatedAt: new Date().toISOString()
+        });
         setBadge("synced", "Cloud synced");
       } catch (err) {
         console.error("Push failed:", err);
@@ -773,13 +1566,12 @@
 
     let first = true;
     onSnapshot(ref, (snap) => {
-      // ignore echoes of our own pending writes
       if (snap.metadata.hasPendingWrites) return;
       if (snap.exists()) {
         window.applyRemoteState(snap.data());
         setBadge("synced", "Cloud synced");
       } else if (first) {
-        window.pushStateToCloud(); // first run: upload local data
+        window.pushStateToCloud();
       }
       first = false;
     }, (err) => {
